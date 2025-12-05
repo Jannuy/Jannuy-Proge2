@@ -1,25 +1,38 @@
-﻿using System.Threading.Tasks;
-using KooliProjekt.Application.Features.TodoLists;
-using MediatR;
-using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
-namespace KooliProjekt.WebAPI.Controllers
+namespace KooliProjekt.WebAPI.MeasurmentUps
 {
-    public class MeasurmentUpsController : ApiControllerBase
+    [ApiController]
+    [Route("[controller]")]
+    public class MeasurmentUpsController : ControllerBase
     {
-        private readonly IMediator _mediator;
-        public MeasurmentUpsController(IMediator mediator)
+        private static readonly string[] Summaries = new[]
         {
-            _mediator = mediator;
+            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+        };
+
+        private readonly ILogger<MeasurmentUpsController> _logger;
+
+        public MeasurmentUpsController(ILogger<MeasurmentUpsController> logger)
+        {
+            _logger = logger;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> List([FromQuery] MeasurmentUpsQuery query)
+        [HttpGet(Name = "GetMeasurmentUps")]
+        public IEnumerable<MeasurmentUp> Get()
         {
-            var result = await _mediator.Send(query);
-
-            return Result(result);
+            return Enumerable.Range(1, 5).Select(index => new MeasurmentUp
+            {
+                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                TemperatureC = Random.Shared.Next(-20, 55),
+                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+            })
+            .ToArray();
         }
     }
 }
+

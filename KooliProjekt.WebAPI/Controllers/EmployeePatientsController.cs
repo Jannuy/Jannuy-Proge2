@@ -1,25 +1,37 @@
-﻿using System.Threading.Tasks;
-using KooliProjekt.Application.Features.TodoLists;
-using MediatR;
-using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
-namespace KooliProjekt.WebAPI.Controllers
+namespace KooliProjekt.WebAPI.EmployeePatients
 {
-    public class EmployeePatientsController : ApiControllerBase
+    [ApiController]
+    [Route("[controller]")]
+    public class EmployeePatientsController : ControllerBase
     {
-        private readonly IMediator _mediator;
-        public EmployeePatientsController(IMediator mediator)
+        private static readonly string[] Summaries = new[]
         {
-            _mediator = mediator;
+            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+        };
+
+        private readonly ILogger<EmployeePatientsController> _logger;
+
+        public EmployeePatientsController(ILogger<EmployeePatientsController> logger)
+        {
+            _logger = logger;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> List([FromQuery] EmployeePatientsQuery query)
+        [HttpGet(Name = "GetEmployeePatients")]
+        public IEnumerable<EmployeePatient> Get()
         {
-            var result = await _mediator.Send(query);
-
-            return Result(result);
+            return Enumerable.Range(1, 5).Select(index => new EmployeePatient
+            {
+                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                TemperatureC = Random.Shared.Next(-20, 55),
+                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+            })
+            .ToArray();
         }
     }
 }

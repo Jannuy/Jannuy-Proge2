@@ -1,25 +1,38 @@
-﻿using System.Threading.Tasks;
-using KooliProjekt.Application.Features.TodoLists;
-using MediatR;
-using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
-namespace KooliProjekt.WebAPI.Controllers
+namespace KooliProjekt.WebAPI.MealTypes
 {
-    public class MealTypesController : ApiControllerBase
+    [ApiController]
+    [Route("[controller]")]
+    public class MealTypesController : ControllerBase
     {
-        private readonly IMediator _mediator;
-        public MealTypesController(IMediator mediator)
+        private static readonly string[] Summaries = new[]
         {
-            _mediator = mediator;
+            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+        };
+
+        private readonly ILogger<MealTypesController> _logger;
+
+        public MealTypesController(ILogger<MealTypesController> logger)
+        {
+            _logger = logger;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> List([FromQuery] MealTypesQuery query)
+        [HttpGet(Name = "GetMealTypes")]
+        public IEnumerable<MealType> Get()
         {
-            var result = await _mediator.Send(query);
-
-            return Result(result);
+            return Enumerable.Range(1, 5).Select(index => new MealType
+            {
+                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                TemperatureC = Random.Shared.Next(-20, 55),
+                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+            })
+            .ToArray();
         }
     }
 }
+
